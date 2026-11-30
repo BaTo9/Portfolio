@@ -1,0 +1,1216 @@
+<!doctype html>
+<html lang="mn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Дэлгэр — вэбсайт бүтээгч. Онлайн дэлгүүр, бизнесийн сайт, цахим урилга, мэдээний сайт болон вэб апп бүтээнэ." />
+    <link rel="icon" href="data:," />
+    <title>Дэлгэр — Вэбсайт бүтээгч</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;500;600;700;800&family=Marck+Script&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#0b0c0e;
+        --bg-2:#101114;
+        --surface:#15161b;
+        --surface-2:#1a1b21;
+        --line:rgba(255,255,255,.09);
+        --line-soft:rgba(255,255,255,.06);
+        --text:#f4f1e9;
+        --muted:#a9a69b;
+        --muted-2:#7e7c73;
+        --accent:#e7b958;
+        --accent-2:#c9932e;
+        --accent-ink:#191204;
+        --radius:18px;
+        --font-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+        --font-display:"Unbounded","Manrope",system-ui,sans-serif;
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0;background:var(--bg);color:var(--text);
+        font-family:var(--font-body);font-size:16.5px;line-height:1.65;
+        -webkit-font-smoothing:antialiased;overflow-x:hidden;
+      }
+      img,svg{display:block}
+      a{color:inherit}
+      ::selection{background:var(--accent);color:var(--accent-ink)}
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+      :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+      .wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+      @media (max-width:560px){.wrap{width:calc(100% - 32px)}}
+
+      /* ---------- Nav ---------- */
+      .nav{
+        position:sticky;top:0;z-index:50;
+        background:rgba(11,12,14,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+        border-bottom:1px solid var(--line-soft);
+      }
+      .nav-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0}
+      .brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;min-height:36px}
+      .brand b{font-family:var(--font-display);font-weight:700;font-size:19px;letter-spacing:.01em}
+      .brand span{color:var(--muted);font-size:13px;font-weight:600}
+      .nav-links{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+      .nav-links a{
+        text-decoration:none;font-weight:600;font-size:14.5px;color:var(--muted);
+        padding:9px 13px;border-radius:999px;transition:color .2s,background .2s;
+        display:inline-flex;align-items:center;min-height:36px;
+      }
+      .nav-links a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+      .nav-links a.cta{color:var(--accent-ink);background:var(--accent);font-weight:800}
+      .nav-links a.cta:hover{background:#f0c56a;color:var(--accent-ink)}
+
+      /* ---------- Hamburger + mobile menu ---------- */
+      .hamburger{
+        display:none;flex:none;width:48px;height:48px;min-height:48px;
+        align-items:center;justify-content:center;flex-direction:column;
+        background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;
+        cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;
+        transition:border-color .2s,background .2s;
+      }
+      .hamburger:hover{border-color:rgba(231,185,88,.55);background:rgba(231,185,88,.07)}
+      .hamburger span{
+        display:block;width:22px;height:2px;border-radius:2px;background:var(--text);
+        transition:transform .32s cubic-bezier(.2,.7,.3,1),opacity .22s,background .2s;
+      }
+      .hamburger span + span{margin-top:5px}
+      .hamburger[aria-expanded="true"] span{background:var(--accent)}
+      .hamburger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+      .hamburger[aria-expanded="true"] span:nth-child(2){opacity:0;transform:scaleX(.4)}
+      .hamburger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+      /* Overlay — closed state is display:none so hidden links are not rendered at all */
+      .drawer-overlay{
+        display:none;position:fixed;inset:0;z-index:90;
+        background:rgba(4,4,6,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+        opacity:0;transition:opacity .32s ease;
+      }
+      .drawer-overlay.is-visible{display:block}
+      .drawer-overlay.open{opacity:1}
+
+      /* Side drawer — slides in from the right edge */
+      .side-drawer{
+        display:none;position:fixed;top:0;right:0;z-index:120;
+        width:min(330px,86vw);height:100dvh;max-height:100dvh;
+        flex-direction:column;overflow-y:auto;overscroll-behavior:contain;
+        background:#111216;border-left:1px solid var(--line);
+        box-shadow:-24px 0 48px rgba(0,0,0,.55);
+        transform:translateX(103%);
+        transition:transform .38s cubic-bezier(.2,.7,.3,1);
+      }
+      .side-drawer.is-visible{display:flex}
+      .side-drawer.open{transform:translateX(0)}
+      .drawer-head{
+        display:flex;align-items:center;justify-content:space-between;gap:16px;
+        padding:16px 18px 16px 22px;border-bottom:1px solid var(--line-soft);flex:none;
+      }
+      .drawer-title{font-family:var(--font-display);font-weight:700;font-size:17px;letter-spacing:.01em}
+      .drawer-title em{font-style:normal;color:var(--accent)}
+      .drawer-close{
+        flex:none;width:48px;height:48px;min-height:48px;padding:0;
+        display:inline-flex;align-items:center;justify-content:center;
+        background:rgba(231,185,88,.1);border:1px solid rgba(231,185,88,.45);border-radius:12px;
+        color:var(--accent);cursor:pointer;-webkit-tap-highlight-color:transparent;
+        transition:background .2s,border-color .2s,transform .15s;
+      }
+      .drawer-close:hover{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+      .drawer-close:active{transform:scale(.96)}
+      .drawer-links{display:flex;flex-direction:column;padding:14px 16px 22px;gap:2px}
+      .drawer-links a{
+        display:flex;align-items:center;justify-content:space-between;gap:12px;
+        text-decoration:none;color:var(--text);font-weight:700;font-size:17px;
+        padding:15px 14px;min-height:54px;border-radius:12px;
+        border-bottom:1px solid var(--line-soft);
+        transition:color .2s,background .2s,padding-left .2s;
+      }
+      .drawer-links a::after{
+        content:"";width:7px;height:7px;flex:none;border-top:2px solid var(--muted-2);border-right:2px solid var(--muted-2);
+        transform:rotate(45deg);transition:border-color .2s;
+      }
+      .drawer-links a:hover,.drawer-links a:focus-visible{color:var(--accent);background:rgba(231,185,88,.06);padding-left:18px}
+      .drawer-links a:hover::after,.drawer-links a:focus-visible::after{border-color:var(--accent)}
+      .drawer-links a.cta{
+        margin-top:14px;border:1px solid rgba(231,185,88,.4);border-radius:12px;
+        background:var(--accent);color:var(--accent-ink);justify-content:center;padding:15px 16px;
+      }
+      .drawer-links a.cta::after{display:none}
+      .drawer-links a.cta:hover{background:#f0c56a;color:var(--accent-ink);padding-left:16px}
+      body.drawer-open{overflow:hidden}
+
+      @media (max-width:768px){
+        .brand span{font-size:11.5px}
+        .nav-in{flex-wrap:nowrap;padding:10px 0}
+        .nav-links{display:none}
+        .hamburger{display:inline-flex}
+      }
+      @media (min-width:769px){
+        .side-drawer{display:none !important}
+        .drawer-overlay{display:none !important}
+        .hamburger{display:none !important}
+      }
+
+      /* ---------- Hero ---------- */
+      .hero{position:relative;padding:84px 0 72px;overflow:hidden}
+      .hero::before{
+        content:"";position:absolute;inset:0;pointer-events:none;
+        background:
+          radial-gradient(560px 340px at 82% -60px,rgba(231,185,88,.16),transparent 65%),
+          radial-gradient(700px 420px at -120px 110%,rgba(231,185,88,.07),transparent 60%);
+      }
+      .hero::after{
+        content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+        background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+        background-size:56px 56px;
+        -webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 30%,#000 30%,transparent 78%);
+                mask-image:radial-gradient(ellipse 90% 70% at 50% 30%,#000 30%,transparent 78%);
+      }
+      .hero-in{position:relative;z-index:1}
+      .hero-tag{
+        display:inline-flex;align-items:center;gap:9px;
+        border:1px solid var(--line);border-radius:999px;padding:7px 15px;
+        font-size:13.5px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.03);
+      }
+      .hero-tag i{width:8px;height:8px;border-radius:50%;background:#58d68a;box-shadow:0 0 0 4px rgba(88,214,138,.15);flex:none}
+      .hero h1{
+        font-family:var(--font-display);font-weight:900;
+        font-size:clamp(34px,6.4vw,64px);line-height:1.14;letter-spacing:-.01em;
+        margin:26px 0 0;max-width:15ch;
+      }
+      .hero h1 em{font-style:normal;color:var(--accent)}
+      .hero-sub{margin:22px 0 0;max-width:56ch;color:var(--muted);font-size:clamp(16px,2vw,18.5px)}
+      .hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+      .btn{
+        display:inline-flex;align-items:center;gap:9px;text-decoration:none;
+        font-weight:800;font-size:15.5px;padding:14px 26px;border-radius:999px;min-height:48px;
+        transition:transform .2s,background .2s,border-color .2s;
+      }
+      .btn:active{transform:scale(.98)}
+      .btn-gold{background:var(--accent);color:var(--accent-ink)}
+      .btn-gold:hover{background:#f0c56a;transform:translateY(-2px)}
+      .btn-ghost{border:1px solid var(--line);color:var(--text);background:rgba(255,255,255,.02)}
+      .btn-ghost:hover{border-color:rgba(231,185,88,.55);transform:translateY(-2px)}
+      .hero-stats{
+        display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+        margin-top:56px;max-width:720px;
+      }
+      .stat{border-top:2px solid rgba(231,185,88,.35);padding-top:14px}
+      .stat b{font-family:var(--font-display);font-size:clamp(24px,3.4vw,34px);font-weight:700;display:block;line-height:1.1}
+      .stat span{color:var(--muted);font-size:14px;font-weight:600}
+      @media (max-width:560px){.hero{padding:56px 0 52px}.hero-stats{gap:10px}}
+
+      /* ---------- Sections ---------- */
+      section{padding:76px 0}
+      .sec-head{max-width:640px;margin-bottom:40px}
+      .sec-head h2{
+        font-family:var(--font-display);font-weight:700;
+        font-size:clamp(26px,4.4vw,40px);line-height:1.22;margin:0;
+      }
+      .sec-head h2 em{font-style:normal;color:var(--accent)}
+      .sec-head p{color:var(--muted);margin:14px 0 0;font-size:16.5px}
+
+      /* ---------- Filter tabs ---------- */
+      .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:30px}
+      .tab{
+        appearance:none;border:1px solid var(--line);background:var(--surface);
+        color:var(--muted);font-family:var(--font-body);font-weight:700;font-size:14.5px;
+        padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px;
+        display:inline-flex;align-items:center;gap:8px;
+        transition:background .2s,color .2s,border-color .2s,transform .15s;
+      }
+      .tab small{font-size:12px;font-weight:800;background:rgba(255,255,255,.08);border-radius:999px;padding:1px 8px;color:var(--muted)}
+      .tab:hover{color:var(--text);border-color:rgba(255,255,255,.22)}
+      .tab:active{transform:scale(.97)}
+      .tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+      .tab[aria-selected="true"] small{background:rgba(0,0,0,.16);color:var(--accent-ink)}
+
+      /* ---------- Work cards ---------- */
+      .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+      @media (max-width:980px){.grid{grid-template-columns:repeat(2,1fr)}}
+      @media (max-width:620px){.grid{grid-template-columns:1fr}}
+      .card{
+        background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);
+        overflow:hidden;display:flex;flex-direction:column;
+        transition:transform .3s cubic-bezier(.2,.7,.3,1),border-color .3s,box-shadow .3s;
+      }
+      .card:hover{transform:translateY(-6px);border-color:rgba(231,185,88,.4);box-shadow:0 24px 48px -20px rgba(0,0,0,.65)}
+      .card.hide{display:none}
+      .card.pop{animation:pop .45s cubic-bezier(.2,.7,.3,1) both}
+      @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+
+      .preview{position:relative;aspect-ratio:16/10.4;overflow:hidden;flex:none}
+      .preview .mock{position:absolute;inset:0;transition:transform .5s cubic-bezier(.2,.7,.3,1)}
+      .card:hover .mock{transform:scale(1.045)}
+      .mock .bar{
+        display:flex;align-items:center;gap:5px;padding:8px 11px;
+        background:rgba(10,10,12,.28);position:relative;z-index:3;
+      }
+      .mock .bar i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.4)}
+      .mock .bar u{
+        text-decoration:none;margin-left:7px;font-size:10px;font-weight:700;letter-spacing:.04em;
+        background:rgba(255,255,255,.16);border-radius:5px;padding:2px 9px;color:rgba(255,255,255,.85);
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      }
+      .mock .scene{position:absolute;inset:29px 0 0;padding:14px;display:flex;flex-direction:column}
+
+      /* mock: shop */
+      .pv-shop{background:linear-gradient(150deg,#fdfbf6,#f0ead9)}
+      .pv-shop .bar{background:rgba(20,24,40,.85)}
+      .shop-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+      .shop-logo{font-family:var(--font-display);font-weight:700;font-size:14px;color:#17203a}
+      .shop-logo b{color:#c9932e}
+      .shop-nav{display:flex;gap:5px}
+      .shop-nav i{width:26px;height:7px;border-radius:4px;background:#d8d2bf}
+      .shop-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1}
+      .shop-item{background:#fff;border-radius:9px;padding:6px;box-shadow:0 3px 8px rgba(30,30,20,.08);display:flex;flex-direction:column;gap:5px}
+      .shop-item .ph{border-radius:6px;flex:1;min-height:26px}
+      .shop-item .ln{height:5px;border-radius:3px;background:#e3ddcc;width:85%}
+      .shop-item .pr{height:6px;border-radius:3px;background:#c9932e;width:55%}
+      /* mock: news */
+      .pv-news{background:#f7f5f1}
+      .pv-news .bar{background:#8f1d22}
+      .news-mast{display:flex;align-items:baseline;gap:8px;border-bottom:3px solid #b3232a;padding-bottom:7px;margin-bottom:10px}
+      .news-mast b{font-family:var(--font-display);font-size:19px;color:#b3232a;font-weight:900;letter-spacing:.02em}
+      .news-mast span{font-size:9.5px;font-weight:800;color:#8a8578;letter-spacing:.14em}
+      .news-main{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;flex:1}
+      .news-img{border-radius:8px;background:linear-gradient(140deg,#3d4b63,#7d8aa0 55%,#c8b98a)}
+      .news-lines{display:flex;flex-direction:column;gap:6px}
+      .news-lines b{font-size:12.5px;line-height:1.35;color:#22242a;font-weight:800}
+      .news-lines i{height:6px;border-radius:3px;background:#ddd8cc}
+      .news-lines i:nth-child(3){width:92%}.news-lines i:nth-child(4){width:78%}
+      .news-side{display:flex;flex-direction:column;gap:8px}
+      .news-side div{border-top:2px solid #b3232a;padding-top:6px}
+      .news-side b{display:block;font-size:10.5px;line-height:1.35;color:#2c2e35;font-weight:800}
+      .news-side span{display:block;height:5px;border-radius:3px;background:#e2ddd0;margin-top:5px;width:80%}
+      /* mock: wedding */
+      .pv-wedding{background:linear-gradient(160deg,#fbf7ee,#f1e7d2)}
+      .pv-wedding .bar{background:rgba(120,96,40,.35)}
+      .wed{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;color:#6d5622}
+      .wed .script{font-family:"Marck Script",cursive;font-size:clamp(24px,3vw,32px);color:#8a6d2f;line-height:1.15}
+      .wed .orn{display:flex;align-items:center;gap:8px;color:#b28c3e;font-size:11px;letter-spacing:.3em;font-weight:700}
+      .wed .orn::before,.wed .orn::after{content:"";width:34px;height:1px;background:#c8a558}
+      .wed p{margin:2px 0 0;font-size:10.5px;letter-spacing:.18em;font-weight:700;color:#97824f}
+      /* mock: birthday adult */
+      .pv-bday{background:linear-gradient(155deg,#1c1a24,#2c2135 60%,#3a2a3f)}
+      .pv-bday .bar{background:rgba(0,0,0,.35)}
+      .bday{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px}
+      .bday .script{font-family:"Marck Script",cursive;font-size:clamp(24px,3vw,32px);color:#eec987;line-height:1.15}
+      .bday p{margin:0;font-size:10.5px;letter-spacing:.26em;font-weight:700;color:rgba(255,235,200,.65)}
+      .bday .dots{display:flex;gap:6px;margin-top:6px}
+      .bday .dots i{width:6px;height:6px;border-radius:50%;background:#e7b958;opacity:.85}
+      .bday .dots i:nth-child(2){opacity:.5}.bday .dots i:nth-child(3){opacity:.85}
+      /* mock: kids birthday */
+      .pv-kids{background:linear-gradient(160deg,#eaf6ff,#fdeef6)}
+      .pv-kids .bar{background:rgba(70,130,190,.4)}
+      .kids{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+      .kids .script{font-family:"Marck Script",cursive;font-size:clamp(23px,3vw,30px);color:#d1568a;line-height:1.2}
+      .kids p{margin:2px 0 0;font-size:10.5px;letter-spacing:.2em;font-weight:800;color:#5b83ad}
+      .balloons{position:absolute;inset:auto 0 0;display:flex;justify-content:space-between;padding:0 16px;pointer-events:none}
+      /* mock: construction classic */
+      .pv-const-a{background:linear-gradient(165deg,#274b73,#16283f)}
+      .pv-const-a .bar{background:rgba(6,14,26,.55)}
+      .const{display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+      .const .sky{position:absolute;inset:0}
+      .const .cap{position:relative;z-index:2;padding-bottom:2px}
+      .const .cap b{font-family:var(--font-display);font-size:15px;color:#fff;font-weight:700;letter-spacing:.03em;display:block}
+      .const .cap span{font-size:10px;letter-spacing:.24em;font-weight:800;color:#9dc0e8}
+      /* mock: construction modern */
+      .pv-const-b{background:linear-gradient(160deg,#101114,#1b1c20)}
+      .pv-const-b .bar{background:rgba(0,0,0,.5)}
+      .const-b .cap b{color:#f4f1e9}
+      .const-b .cap span{color:var(--accent)}
+      /* mock: restaurant */
+      .pv-rest{background:linear-gradient(155deg,#2a1a12,#3d2417)}
+      .pv-rest .bar{background:rgba(0,0,0,.4)}
+      .rest{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center;height:100%}
+      .rest .plate{
+        width:104px;height:104px;border-radius:50%;justify-self:center;
+        background:radial-gradient(circle at 50% 42%,#e8c07a 0 26%,#b4552d 27% 44%,#f3ead8 45% 62%,#d9cdb4 63% 100%);
+        box-shadow:0 10px 22px rgba(0,0,0,.45),inset 0 0 0 3px rgba(255,255,255,.25);
+      }
+      .rest .menu b{font-family:"Marck Script",cursive;font-size:23px;color:#f0cd8d;font-weight:400;line-height:1.1;display:block;margin-bottom:7px}
+      .rest .menu i{display:block;height:6px;border-radius:3px;background:rgba(255,240,214,.28);margin-top:6px}
+      .rest .menu i:nth-child(3){width:82%}.rest .menu i:nth-child(4){width:64%}
+      .rest .menu em{display:inline-block;margin-top:10px;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.16em;color:#2a1a12;background:#e7b958;border-radius:999px;padding:4px 10px}
+      /* mock: language app */
+      .pv-lang{background:linear-gradient(150deg,#0e3a3a,#12504c)}
+      .pv-lang .bar{background:rgba(0,0,0,.35)}
+      .lang{display:flex;flex-direction:column;gap:10px;height:100%}
+      .lang .glyphs{display:flex;gap:9px}
+      .lang .glyphs span{
+        flex:1;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);
+        border-radius:11px;text-align:center;padding:9px 0;font-size:25px;color:#eafaf3;font-weight:700;line-height:1.2;
+      }
+      .lang .glyphs small{display:block;font-size:9px;letter-spacing:.14em;color:#8fd8c0;font-weight:800;margin-top:2px}
+      .lang .quiz{background:rgba(255,255,255,.07);border-radius:11px;padding:9px 11px}
+      .lang .quiz b{font-size:11.5px;color:#eafaf3;display:block;margin-bottom:7px}
+      .lang .quiz .opts{display:flex;gap:6px}
+      .lang .quiz .opts i{flex:1;height:16px;border-radius:6px;background:rgba(255,255,255,.13)}
+      .lang .quiz .opts i.on{background:#e7b958}
+      /* mock: poker */
+      .pv-poker{background:radial-gradient(ellipse 90% 100% at 50% 0%,#1d6a41,#0d3d24 75%)}
+      .pv-poker .bar{background:rgba(0,0,0,.4)}
+      .poker{display:flex;align-items:center;justify-content:center;gap:0;height:100%;position:relative}
+      .pcard{
+        width:74px;height:104px;background:#fdfcf8;border-radius:9px;box-shadow:0 12px 24px rgba(0,0,0,.4);
+        padding:8px 10px;font-weight:900;font-size:19px;line-height:1.05;position:relative;
+      }
+      .pcard small{display:block;font-size:17px}
+      .pcard.a{transform:rotate(-8deg);color:#1d1d22;z-index:1}
+      .pcard.k{transform:rotate(7deg) translateX(-12px);color:#c22f3d}
+      .pcard .big{position:absolute;inset:auto 8px 6px auto;font-size:30px}
+      .chips{position:absolute;bottom:8px;left:14px;display:flex}
+      .chips i{width:20px;height:20px;border-radius:50%;border:3px dashed rgba(255,255,255,.75);margin-left:-8px}
+      .chips i:first-child{margin-left:0}
+      /* mock: dating */
+      .pv-date{background:linear-gradient(155deg,#fdf0ec,#fbe3e0)}
+      .pv-date .bar{background:rgba(190,90,90,.35)}
+      .date{display:flex;align-items:center;justify-content:center;gap:14px;height:100%}
+      .avatar{width:76px;height:76px;border-radius:50%;border:3px solid #fff;box-shadow:0 8px 18px rgba(160,60,60,.22);position:relative;flex:none}
+      .avatar.f{background:radial-gradient(circle at 50% 34%,#ffd9c2 0 30%,#f2a18c 31% 58%,#d96f5e 59%)}
+      .avatar.m{background:radial-gradient(circle at 50% 34%,#cfe3ff 0 30%,#7ea6dd 31% 58%,#4d74b8 59%)}
+      .date .heart{flex:none;filter:drop-shadow(0 5px 8px rgba(200,60,80,.35))}
+      /* mock: solongo mart shop */
+      .pv-mart{background:linear-gradient(150deg,#f4edff,#eadcff)}
+      .pv-mart .bar{background:#4a1d96}
+      .pv-mart .shop-item .ln{background:#e7ddf7}
+      .pv-mart .shop-item .pr{background:#6d28d9}
+      .mart-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+      .mart-logo{font-family:var(--font-display);font-weight:700;font-size:14px;color:#4a1d96}
+      .mart-logo b{color:#d99a00}
+      .mart-cart{font-size:10px;font-weight:800;color:#4a1d96;background:#ffd83d;border-radius:999px;padding:3px 10px}
+      .mart-cats{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+      .mart-cats i{font-style:normal;font-size:9.5px;font-weight:800;color:#6d4bb0;background:rgba(255,255,255,.65);border:1px solid rgba(109,75,176,.25);border-radius:999px;padding:3px 9px}
+      .mart-cats i.on{background:#6d28d9;color:#fff;border-color:#6d28d9}
+      /* mock: auto repair */
+      .pv-auto{background:linear-gradient(155deg,#26282e,#141519)}
+      .pv-auto .bar{background:rgba(0,0,0,.55)}
+      .auto{display:flex;flex-direction:column;gap:8px;height:100%}
+      .auto-head{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+      .auto-ic{width:34px;height:34px;flex:none;border-radius:9px;background:#f06423;display:grid;place-items:center}
+      .auto-head b{font-family:var(--font-display);font-size:14.5px;color:#fff;display:block;line-height:1.25}
+      .auto-head span{font-size:9px;letter-spacing:.2em;font-weight:800;color:#f59e6c}
+      .auto-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);border-radius:9px;padding:7px 11px}
+      .auto-row span{font-size:11px;font-weight:700;color:#d8d5cc}
+      .auto-row b{font-size:11px;color:#f59e6c;font-weight:800;white-space:nowrap}
+      .auto-book{margin-top:auto;text-align:center;font-size:11px;font-weight:800;color:#fff;background:#f06423;border-radius:9px;padding:8px}
+      /* mock: car import */
+      .pv-import{background:linear-gradient(155deg,#0d2033,#173650)}
+      .pv-import .bar{background:rgba(0,0,0,.45)}
+      .imp{display:flex;flex-direction:column;gap:9px;height:100%}
+      .imp-top{display:flex;align-items:center;justify-content:space-between}
+      .imp-top b{font-family:var(--font-display);font-size:14px;color:#eaf3fb}
+      .imp-langs{display:flex;gap:4px}
+      .imp-langs i{font-style:normal;font-size:9px;font-weight:800;letter-spacing:.06em;color:#b9d4ea;background:rgba(255,255,255,.12);border-radius:5px;padding:2px 7px}
+      .imp-langs i.on{background:#e7b958;color:#191204}
+      .imp-car{width:100%;height:auto}
+      .imp-filters{display:flex;gap:5px;flex-wrap:wrap}
+      .imp-filters i{font-style:normal;font-size:9.5px;font-weight:700;color:#cfe2f2;border:1px solid rgba(160,200,240,.35);border-radius:999px;padding:3px 9px}
+      .imp-calc{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(231,185,88,.13);border:1px solid rgba(231,185,88,.35);border-radius:9px;padding:7px 11px}
+      .imp-calc span{font-size:10.5px;font-weight:700;color:#e8dcc0}
+      .imp-calc b{font-size:12.5px;color:#e7b958;white-space:nowrap}
+      /* mock: beauty company */
+      .pv-beauty{background:linear-gradient(160deg,#fdf4ee,#f6e0d4)}
+      .pv-beauty .bar{background:rgba(176,106,90,.4)}
+      .beauty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px}
+      .beauty .script{font-family:"Marck Script",cursive;font-size:clamp(26px,3.2vw,34px);color:#a85b47;line-height:1.15}
+      .beauty p{margin:0;font-size:10px;letter-spacing:.24em;font-weight:800;color:#bd8a76}
+      .beauty-items{display:flex;align-items:flex-end;gap:12px;margin-top:14px}
+      .bottle{border-radius:7px 7px 9px 9px;position:relative;box-shadow:0 6px 12px rgba(168,91,71,.18)}
+      .bottle::before{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:12px;height:7px;border-radius:2px;background:inherit;filter:brightness(.9)}
+      .b1{width:30px;height:52px;background:linear-gradient(160deg,#e8a58f,#d98a6d)}
+      .b2{width:26px;height:66px;background:linear-gradient(160deg,#cfe0cd,#a9c4a4)}
+      .b3{width:30px;height:46px;background:linear-gradient(160deg,#f3ddba,#e6c48c)}
+      /* mock: mongolian restaurant in japan */
+      .pv-mnfood{background:linear-gradient(155deg,#40120e,#5c1f16)}
+      .pv-mnfood .bar{background:rgba(0,0,0,.45)}
+      .food{display:flex;flex-direction:column;gap:8px;height:100%}
+      .food-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:2px}
+      .food-top b{font-family:"Marck Script",cursive;font-weight:400;font-size:21px;color:#f3cd8d;line-height:1.15}
+      .food-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:9px;padding:7px 11px}
+      .food-row span{font-size:11px;font-weight:700;color:#efdfc8}
+      .food-row b{font-size:11px;color:#e7b958;font-weight:800;white-space:nowrap}
+      .food-note{margin-top:auto;font-size:10px;font-weight:700;letter-spacing:.03em;color:#d9a583;text-align:center}
+
+      .card-body{padding:20px 20px 22px;display:flex;flex-direction:column;gap:9px;flex:1}
+      .card-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .chip{
+        font-size:11.5px;font-weight:800;letter-spacing:.05em;
+        color:var(--accent);background:rgba(231,185,88,.1);border:1px solid rgba(231,185,88,.28);
+        border-radius:999px;padding:3px 11px;
+      }
+      .live-dot{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#7fe0a4}
+      .live-dot i{width:7px;height:7px;border-radius:50%;background:#58d68a;animation:pulse 2s infinite}
+      @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(88,214,138,.45)}70%{box-shadow:0 0 0 6px rgba(88,214,138,0)}100%{box-shadow:0 0 0 0 rgba(88,214,138,0)}}
+      .tpl-tag{font-size:12px;font-weight:700;color:var(--muted)}
+      .card-body h3{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
+      .card-body p{margin:0;color:var(--muted);font-size:14.8px;flex:1}
+      .view-link{
+        margin-top:6px;display:inline-flex;align-items:center;gap:8px;align-self:flex-start;
+        font-weight:800;font-size:14.5px;color:var(--accent);text-decoration:none;min-height:36px;
+      }
+      .view-link svg{transition:transform .2s}
+      .view-link:hover svg{transform:translateX(4px)}
+      .view-link:hover{text-decoration:underline;text-underline-offset:4px}
+      .no-link{margin-top:6px;font-size:13.5px;color:var(--muted-2);font-weight:600;display:inline-flex;align-items:center;gap:7px;min-height:36px}
+
+      /* ---------- Services ---------- */
+      #services{background:var(--bg-2);border-block:1px solid var(--line-soft)}
+      .svc-list{border-top:1px solid var(--line)}
+      .svc{
+        display:grid;grid-template-columns:76px 1fr 1.2fr;gap:22px;align-items:baseline;
+        padding:26px 6px;border-bottom:1px solid var(--line);
+        transition:background .25s,padding-left .25s;
+      }
+      .svc:hover{background:rgba(255,255,255,.025);padding-left:14px}
+      .svc .num{font-family:var(--font-display);font-size:15px;color:var(--accent);font-weight:700}
+      .svc h3{margin:0;font-size:clamp(19px,2.6vw,24px);font-weight:800}
+      .svc p{margin:0;color:var(--muted);font-size:15.5px}
+      @media (max-width:680px){.svc{grid-template-columns:44px 1fr}.svc p{grid-column:2}}
+
+      /* ---------- Pricing ---------- */
+      .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch}
+      @media (max-width:900px){.plans{grid-template-columns:1fr;max-width:520px}}
+      .plan{
+        background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);
+        padding:30px 28px;display:flex;flex-direction:column;
+        transition:transform .3s,border-color .3s;
+      }
+      .plan:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.2)}
+      .plan.featured{border-color:rgba(231,185,88,.55);background:linear-gradient(170deg,#1c1a13,var(--surface) 55%)}
+      .plan .p-name{font-weight:800;font-size:17px;letter-spacing:.02em}
+      .plan .p-price{font-family:var(--font-display);font-weight:700;font-size:clamp(27px,3.4vw,34px);margin:14px 0 2px;line-height:1.15}
+      .plan .p-price small{font-family:var(--font-body);font-size:14px;color:var(--muted);font-weight:700}
+      .plan .p-desc{color:var(--muted);font-size:14.8px;margin:6px 0 20px}
+      .plan ul{list-style:none;margin:0 0 26px;padding:0;display:flex;flex-direction:column;gap:11px;flex:1}
+      .plan li{display:flex;gap:10px;font-size:15px;color:#d9d6cc;align-items:flex-start}
+      .plan li svg{flex:none;margin-top:4px}
+      .plan .btn{justify-content:center}
+      .plan-note{margin-top:22px;color:var(--muted);font-size:14.5px;max-width:640px}
+
+      /* ---------- Order form ---------- */
+      #order{background:var(--bg-2);border-top:1px solid var(--line-soft)}
+      .order-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:44px;align-items:start}
+      @media (max-width:860px){.order-grid{grid-template-columns:1fr}}
+      .order-side h2{font-family:var(--font-display);font-weight:700;font-size:clamp(26px,4.4vw,38px);line-height:1.25;margin:0}
+      .order-side h2 em{font-style:normal;color:var(--accent)}
+      .order-side p{color:var(--muted);margin:16px 0 0}
+      .contact-rows{margin-top:28px;display:flex;flex-direction:column;gap:14px}
+      .contact-rows div{display:flex;gap:12px;align-items:center;font-weight:600}
+      .contact-rows .ic{
+        width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;
+        background:rgba(231,185,88,.1);border:1px solid rgba(231,185,88,.25);
+      }
+      .contact-rows a{color:var(--accent);text-decoration:none;font-weight:800}
+      .contact-rows a:hover{text-decoration:underline;text-underline-offset:4px}
+      form{background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--radius);padding:28px}
+      .field{margin-bottom:18px}
+      .field label{display:block;font-weight:700;font-size:14.5px;margin-bottom:8px}
+      .field label b{color:var(--accent)}
+      .field input,.field select,.field textarea{
+        width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;
+        color:var(--text);font-family:var(--font-body);font-size:15.5px;padding:12px 14px;
+        transition:border-color .2s;appearance:none;
+      }
+      .field textarea{min-height:110px;resize:vertical}
+      .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+      .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23a9a69b' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+      form .btn{width:100%;justify-content:center;border:none;cursor:pointer;font-family:var(--font-body)}
+      .thanks{
+        display:none;background:var(--surface);border:1px solid rgba(231,185,88,.45);border-radius:var(--radius);
+        padding:44px 30px;text-align:center;
+      }
+      .thanks.show{display:block;animation:pop .45s cubic-bezier(.2,.7,.3,1) both}
+      .thanks .tick{
+        width:64px;height:64px;margin:0 auto 18px;border-radius:50%;
+        background:rgba(88,214,138,.12);border:1px solid rgba(88,214,138,.4);display:grid;place-items:center;
+      }
+      .thanks h3{font-family:var(--font-display);font-size:24px;margin:0 0 10px;font-weight:700}
+      .thanks p{color:var(--muted);margin:0 auto;max-width:38ch}
+      .thanks a{color:var(--accent);font-weight:800;text-decoration:none}
+      .thanks a:hover{text-decoration:underline}
+
+      /* ---------- Footer ---------- */
+      footer{padding:44px 0 52px;border-top:1px solid var(--line-soft)}
+      .foot{display:flex;justify-content:space-between;gap:26px;flex-wrap:wrap;align-items:flex-start}
+      .foot .f-brand b{font-family:var(--font-display);font-size:19px;font-weight:700}
+      .foot .f-brand p{color:var(--muted);margin:6px 0 0;font-size:14.5px;max-width:34ch}
+      .foot nav{display:flex;gap:6px;flex-wrap:wrap}
+      .foot nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:14.5px;padding:9px 12px;border-radius:999px;min-height:36px;display:inline-flex;align-items:center}
+      .foot nav a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+      .foot .f-contact{text-align:right;color:var(--muted);font-size:14.5px}
+      .foot .f-contact a{color:var(--accent);font-weight:800;text-decoration:none}
+      .foot .f-contact a:hover{text-decoration:underline}
+      @media (max-width:640px){.foot .f-contact{text-align:left}}
+      .copy{margin-top:30px;padding-top:20px;border-top:1px solid var(--line-soft);color:var(--muted-2);font-size:13.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+      /* ---------- Reveal (элементүүд анхнаасаа харагдана; дэлгэцэнд орохдоо хөдөлгөөн тоглоно) ---------- */
+      .rv.go{animation:rise .7s cubic-bezier(.2,.7,.3,1) both}
+      .rv.go.rv-d1{animation-delay:.08s}
+      .rv.go.rv-d2{animation-delay:.16s}
+      @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+      @media (prefers-reduced-motion:reduce){
+        html{scroll-behavior:auto}
+        *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}
+        .rv.go{animation:none}
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ============================================================
+         БРЭНД: нэр болон мэргэжлийг солих бол зөвхөн энэ хэсгийг
+         болон хуудасны төгсгөл дэх CONFIG тохиргоог засна уу.
+         ============================================================ -->
+    <header class="nav" id="siteHeader">
+      <div class="wrap nav-in">
+        <a class="brand" href="#top" aria-label="Нүүр хуудас">
+          <b data-brand="name">Дэлгэр</b><span data-brand="role">Вэбсайт бүтээгч</span>
+        </a>
+        <nav class="nav-links" aria-label="Үндсэн цэс">
+          <a href="#works">Ажлууд</a>
+          <a href="#services">Үйлчилгээ</a>
+          <a href="#pricing">Үнийн багц</a>
+          <a class="cta" href="#order">Захиалга өгөх</a>
+        </nav>
+        <button class="hamburger" id="hamburgerBtn" type="button" aria-label="Цэс нээх" aria-expanded="false" aria-controls="mobileMenu">
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Хажуугийн самбар (side drawer) + бүдэг дэвсгэр -->
+    <div class="drawer-overlay" id="drawerOverlay" aria-hidden="true"></div>
+    <nav class="side-drawer" id="mobileMenu" aria-label="Хажуугийн цэс" aria-hidden="true">
+      <div class="drawer-head">
+        <span class="drawer-title">Цэс</span>
+        <button class="drawer-close" id="drawerClose" type="button" aria-label="Цэс хаах">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+        </button>
+      </div>
+      <div class="drawer-links">
+        <a href="#top">Нүүр</a>
+        <a href="#works">Миний ажлууд</a>
+        <a href="#services">Үйлчилгээ</a>
+        <a href="#pricing">Үнийн багц</a>
+        <a class="cta" href="#order">Захиалга өгөх</a>
+      </div>
+    </nav>
+
+    <main id="top">
+      <!-- ================= HERO ================= -->
+      <div class="hero">
+        <div class="wrap hero-in">
+          <span class="hero-tag rv"><i></i> Япон улсаас, монгол харилцагчдад зориулан ажилладаг</span>
+          <h1 class="rv rv-d1">Танд зориулж <em>вэбсайт</em> хийж өгнө</h1>
+          <p class="hero-sub rv rv-d2">Онлайн дэлгүүрээс эхлээд цахим урилга хүртэл — таны санааг хэрэглэгчдэд хүрэх, бүрэн ажиллагаатай вэбсайт болгон хэрэгжүүлнэ. Доорх бүтээлүүдээс хийсэн ажлуудтай танилцана уу.</p>
+          <div class="hero-btns rv rv-d2">
+            <a class="btn btn-gold" href="#works">Ажлуудыг үзэх
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16m0 0l-6-6m6 6l6-6"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="#order">Захиалга өгөх</a>
+          </div>
+          <div class="hero-stats rv rv-d2">
+            <div class="stat"><b>14</b><span>хэрэгжүүлсэн төсөл</span></div>
+            <div class="stat"><b>600+</b><span>бараа бүхий онлайн дэлгүүр</span></div>
+            <div class="stat"><b>5</b><span>үйлчилгээний чиглэл</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= WORKS ================= -->
+      <section id="works">
+        <div class="wrap">
+          <div class="sec-head rv">
+            <h2>Миний <em>ажлууд</em></h2>
+            <p>Бүтээсэн сайт бүрээ ангиллаар нь танилцуулж байна. Сонирхсон ангиллаа сонгож, хийсэн ажлуудтай дэлгэрэнгүй танилцана уу.</p>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Ажлын ангилал" id="tabs"></div>
+          <div class="grid" id="grid"></div>
+        </div>
+      </section>
+
+      <!-- ================= SERVICES ================= -->
+      <section id="services">
+        <div class="wrap">
+          <div class="sec-head rv">
+            <h2>Үйлчилгээ</h2>
+            <p>Таны хэрэгцээнд тохирсон дараах төрлийн вэбсайт болон вэб апп бүтээнэ.</p>
+          </div>
+          <div class="svc-list rv">
+            <div class="svc">
+              <span class="num">01</span>
+              <h3>Онлайн дэлгүүр</h3>
+              <p>Барааны каталог, хайлт болон ангилал, сагс, захиалга, төлбөрийн систем, хэрэглэгчийн бүртгэл болон захиалга удирдах админ хэсэгтэй бүрэн дэлгүүр бүтээнэ.</p>
+            </div>
+            <div class="svc">
+              <span class="num">02</span>
+              <h3>Бизнесийн сайт</h3>
+              <p>Компанийн танилцуулга, үйлчилгээ, хэрэгжүүлсэн төслүүдийн галерей болон холбоо барих мэдээллийг цэгцтэй, итгэл төрүүлэхүйц байдлаар танилцуулна.</p>
+            </div>
+            <div class="svc">
+              <span class="num">03</span>
+              <h3>Цахим урилга</h3>
+              <p>Хурим, төрсөн өдөр зэрэг баярт зориулсан цахим урилга: хөтөлбөр, болох газар, хаяг байршил болон зочдын ирц бүртгэх хэсэгтэй.</p>
+            </div>
+            <div class="svc">
+              <span class="num">04</span>
+              <h3>Мэдээний сайт</h3>
+              <p>Өдөр бүр шинэчлэгдэх нийтлэл, ангилал болон тэргүүн мэдээний хэсэгтэй, шаардлагатай бол хоёр хэлээр ажиллах мэдээний сайт бүтээнэ.</p>
+            </div>
+            <div class="svc">
+              <span class="num">05</span>
+              <h3>Вэб апп ба тоглоом</h3>
+              <p>Суралцахад зориулсан апп, тест болон тоглоом зэрэг хэрэглэгчтэй харилцан ажилладаг вэб апп бүтээнэ.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PRICING ================= -->
+      <section id="pricing">
+        <div class="wrap">
+          <div class="sec-head rv">
+            <h2>Үнийн <em>багц</em></h2>
+            <p>Сайтын төрөл болон хэмжээнд тохирсон гурван багцаас сонгоно уу. Доорх үнэ нь эхлэл үнэ бөгөөд эцсийн үнийг таны захиалгын агуулгаас хамааруулан тохиролцоно.</p>
+          </div>
+          <div class="plans">
+            <article class="plan rv">
+              <div class="p-name">Энгийн</div>
+              <div class="p-price">¥30,000 <small>-аас</small></div>
+              <p class="p-desc">Жижиг бизнес болон хувийн танилцуулгад тохиромжтой үндсэн багц.</p>
+              <ul>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e7b958" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Цөөн хуудастай танилцуулга сайт</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e7b958" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Гар утас, компьютерт бүрэн тохирох загвар</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e7b958" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Холбоо барих хэсэг болон форм</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e7b958" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Нийтэлж, хүлээлгэн өгөх</li>
+              </ul>
+              <a class="btn btn-ghost" href="#order">Энэ багцыг сонгох</a>
+            </article>
+            <article class="plan featured rv rv-d1">
+              <div class="p-name">Бизнес</div>
+              <div class="p-price">¥60,000 <small>-аас</small></div>
+              <p class="p-desc">Компани, ресторан зэрэг бизнесийн бүрэн танилцуулгад зориулсан багц.</p>
+              <ul>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e7b958" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Олон хуудастай компанийн сайт</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e7b958" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Үйлчилгээ болон төслийн галерей</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e7b958" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Захиалгын форм (ширээ, цаг захиалга гэх мэт)</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e7b958" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Газрын зураг болон холбоо барих мэдээлэл</li>
+              </ul>
+              <a class="btn btn-gold" href="#order">Энэ багцыг сонгох</a>
+            </article>
+            <article class="plan rv rv-d2">
+              <div class="p-name">Дэлгүүр / Захиалга</div>
+              <div class="p-price">¥120,000 <small>-аас</small></div>
+              <p class="p-desc">Бараа зарж, захиалга хүлээн авдаг бүрэн системтэй сайт шаардлагатай бол.</p>
+              <ul>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e7b958" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Барааны каталог, хайлт, ангилал</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e7b958" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Сагс, захиалга, төлбөрийн систем</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e7b958" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Хэрэглэгчийн бүртгэл</li>
+                <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e7b958" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>Захиалга удирдах админ хэсэг</li>
+              </ul>
+              <a class="btn btn-ghost" href="#order">Энэ багцыг сонгох</a>
+            </article>
+          </div>
+          <p class="plan-note rv">Цахим урилга болон бусад тусгай захиалгын үнийг агуулгаас нь хамааруулан тус тусад нь тохиролцоно. Асуух зүйл байвал захиалгын формоор холбогдоно уу.</p>
+        </div>
+      </section>
+
+      <!-- ================= ORDER ================= -->
+      <section id="order">
+        <div class="wrap order-grid">
+          <div class="order-side rv">
+            <h2>Захиалга <em>өгөх</em></h2>
+            <p>Хийлгэхийг хүссэн сайтынхаа талаар товч бичиж илгээнэ үү. Таны захиалгыг хүлээн авч, дэлгэрэнгүй мэдээлэл болон үнийн саналаа эргэн холбогдож танилцуулах болно.</p>
+            <div class="contact-rows">
+              <div>
+                <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#e7b958" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+                <span>И-мэйл: <a href="mailto:batdelger.design@gmail.com">batdelger.design@gmail.com</a></span>
+              </div>
+              <div>
+                <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#e7b958" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 1114 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
+                <span>Байршил: Япон улс (онлайнаар ажилладаг)</span>
+              </div>
+              <div>
+                <span class="ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#e7b958" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+                <span>Хариу өгөх хугацаа: ажлын 1–2 хоногт</span>
+              </div>
+            </div>
+          </div>
+          <div class="rv rv-d1">
+            <form id="orderForm" novalidate>
+              <div class="field">
+                <label for="fName">Таны нэр <b>*</b></label>
+                <input id="fName" name="name" type="text" autocomplete="name" placeholder="Жишээ нь: Болдбаатар" required />
+              </div>
+              <div class="field">
+                <label for="fContact">Утас эсвэл и-мэйл <b>*</b></label>
+                <input id="fContact" name="contact" type="text" autocomplete="email" placeholder="Жишээ нь: 9911 2233 эсвэл name@mail.com" required />
+              </div>
+              <div class="field">
+                <label for="fType">Хүссэн сайтын төрөл</label>
+                <select id="fType" name="type">
+                  <option>Онлайн дэлгүүр</option>
+                  <option>Бизнесийн сайт</option>
+                  <option>Цахим урилга</option>
+                  <option>Мэдээний сайт</option>
+                  <option>Вэб апп ба тоглоом</option>
+                  <option>Бусад</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fMsg">Мессеж</label>
+                <textarea id="fMsg" name="message" placeholder="Ямар сайт хийлгэхийг хүсэж байгаагаа товч бичнэ үү…"></textarea>
+              </div>
+              <button class="btn btn-gold" type="submit">Захиалга илгээх
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              </button>
+            </form>
+            <div class="thanks" id="thanks" role="status">
+              <div class="tick">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#58d68a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+              </div>
+              <h3>Баярлалаа!</h3>
+              <p>Таны захиалгыг хүлээн авлаа. Тун удахгүй тантай эргэн холбогдох болно. Шууд холбогдох бол <a href="mailto:batdelger.design@gmail.com">batdelger.design@gmail.com</a> хаягаар бичнэ үү.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer>
+      <div class="wrap">
+        <div class="foot">
+          <div class="f-brand">
+            <b data-brand="name">Дэлгэр</b>
+            <p><span data-brand="role">Вэбсайт бүтээгч</span> — Япон улсаас монгол харилцагчдад зориулан вэбсайт бүтээнэ.</p>
+          </div>
+          <nav aria-label="Хөл хэсгийн цэс">
+            <a href="#works">Ажлууд</a>
+            <a href="#services">Үйлчилгээ</a>
+            <a href="#pricing">Үнийн багц</a>
+            <a href="#order">Захиалга өгөх</a>
+          </nav>
+          <div class="f-contact">
+            <div>И-мэйл: <a href="mailto:batdelger.design@gmail.com">batdelger.design@gmail.com</a></div>
+            <div style="margin-top:6px">Байршил: Япон улс</div>
+          </div>
+        </div>
+        <div class="copy">
+          <span>© 2026 <span data-brand="name">Дэлгэр</span>. Бүх эрх хуулиар хамгаалагдсан.</span>
+          <span>Онлайн дэлгүүр · Бизнесийн сайт · Цахим урилга · Мэдээний сайт · Вэб апп</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      /* ==========================================================
+         CONFIG — брэндийн нэр, мэргэжил: солих бол зөвхөн энд засна.
+         ========================================================== */
+      var CONFIG = { name: "Дэлгэр", role: "Вэбсайт бүтээгч" };
+      document.querySelectorAll('[data-brand="name"]').forEach(function (el) { el.textContent = CONFIG.name; });
+      document.querySelectorAll('[data-brand="role"]').forEach(function (el) { el.textContent = CONFIG.role; });
+      document.title = CONFIG.name + " — " + CONFIG.role;
+
+      var CATS = [
+        { key: "all", label: "Бүгд" },
+        { key: "shop", label: "Онлайн дэлгүүр" },
+        { key: "news", label: "Мэдээ" },
+        { key: "invite", label: "Цахим урилга" },
+        { key: "business", label: "Бизнесийн сайт" },
+        { key: "app", label: "Апп ба тоглоом" }
+      ];
+      function catLabel(key) {
+        for (var i = 0; i < CATS.length; i++) if (CATS[i].key === key) return CATS[i].label;
+        return key;
+      }
+      function bar(url) {
+        return '<div class="bar"><i></i><i></i><i></i><u>' + url + "</u></div>";
+      }
+
+      var MOCKS = {
+        shop:
+          bar("japanbuy.shop") +
+          '<div class="scene"><div class="shop-head"><span class="shop-logo">Japan<b>Buy</b></span><span class="shop-nav"><i></i><i></i><i></i></span></div>' +
+          '<div class="shop-grid">' +
+          '<div class="shop-item"><div class="ph" style="background:#f3d9c8"></div><div class="ln"></div><div class="pr"></div></div>' +
+          '<div class="shop-item"><div class="ph" style="background:#cfe0f2"></div><div class="ln"></div><div class="pr"></div></div>' +
+          '<div class="shop-item"><div class="ph" style="background:#d9ecd2"></div><div class="ln"></div><div class="pr"></div></div>' +
+          '<div class="shop-item"><div class="ph" style="background:#f2e3b8"></div><div class="ln"></div><div class="pr"></div></div>' +
+          '<div class="shop-item"><div class="ph" style="background:#e6d5f0"></div><div class="ln"></div><div class="pr"></div></div>' +
+          '<div class="shop-item"><div class="ph" style="background:#fbd5d5"></div><div class="ln"></div><div class="pr"></div></div>' +
+          '<div class="shop-item"><div class="ph" style="background:#cdeae4"></div><div class="ln"></div><div class="pr"></div></div>' +
+          '<div class="shop-item"><div class="ph" style="background:#ffe9c9"></div><div class="ln"></div><div class="pr"></div></div>' +
+          "</div></div>",
+        news:
+          bar("tana.mn") +
+          '<div class="scene"><div class="news-mast"><b>TANA</b><span>МЭДЭЭ · NEWS</span></div>' +
+          '<div class="news-main"><div><div class="news-img" style="height:58%;margin-bottom:8px"></div>' +
+          '<div class="news-lines"><b>Өдөр бүр шинэчлэгддэг тэргүүн мэдээ</b><i></i><i></i><i></i></div></div>' +
+          '<div class="news-side"><div><b>Улс төр, нийгмийн мэдээ</b><span></span></div><div><b>Эдийн засгийн тойм</b><span></span></div><div><b>Дэлхий дахины мэдээ</b><span></span></div></div>' +
+          "</div></div>",
+        wedding:
+          bar("цахим урилга") +
+          '<div class="scene wed">' +
+          '<svg width="72" height="46" viewBox="0 0 72 46" fill="none" stroke="#b28c3e" stroke-width="2.4"><circle cx="28" cy="23" r="15"/><circle cx="44" cy="23" r="15"/></svg>' +
+          '<div class="script">Хуримын урилга</div>' +
+          '<div class="orn">УРЬЖ БАЙНА</div>' +
+          "<p>ЁСЛОЛЫН ХӨТӨЛБӨР · ГАЗАР · ИРЦ БҮРТГЭЛ</p></div>",
+        bday:
+          bar("цахим урилга") +
+          '<div class="scene bday">' +
+          '<svg width="40" height="44" viewBox="0 0 40 44" fill="none" stroke="#e7b958" stroke-width="2"><path d="M20 2v6M14 5c0 3 6 3 6 6M26 5c0 3-6 3-6 6" stroke-linecap="round"/><path d="M6 22h28v8a4 4 0 01-4 4H10a4 4 0 01-4-4v-8z" fill="rgba(231,185,88,.14)"/><path d="M6 27c4-3 8 3 12 0s8 3 12 0" stroke-linecap="round"/><path d="M4 40h32" stroke-linecap="round"/></svg>' +
+          '<div class="script">Төрсөн өдрийн урилга</div>' +
+          "<p>БАЯРЫН ХӨТӨЛБӨР · ИРЦ БҮРТГЭЛ</p>" +
+          '<div class="dots"><i></i><i></i><i></i></div></div>',
+        kids:
+          bar("цахим урилга") +
+          '<div class="scene kids">' +
+          '<svg width="150" height="72" viewBox="0 0 150 72" fill="none"><g><ellipse cx="30" cy="22" rx="14" ry="17" fill="#f28bb4"/><path d="M30 39c-2 8 2 12 0 20" stroke="#c9a0b4" stroke-width="1.6"/></g><g><ellipse cx="75" cy="16" rx="15" ry="18" fill="#6fb7e8"/><path d="M75 34c-2 8 2 12 0 20" stroke="#8fb0cc" stroke-width="1.6"/></g><g><ellipse cx="120" cy="22" rx="14" ry="17" fill="#ffd166"/><path d="M120 39c-2 8 2 12 0 20" stroke="#ccb183" stroke-width="1.6"/></g></svg>' +
+          '<div class="script">Төрсөн өдрийн урилга</div>' +
+          "<p>ХҮҮХДИЙН БАЯР · ХӨТӨЛБӨР · ИРЦ БҮРТГЭЛ</p></div>",
+        constA:
+          bar("indranil.mn") +
+          '<div class="scene const">' +
+          '<svg class="sky" width="100%" height="100%" viewBox="0 0 340 150" preserveAspectRatio="xMidYMax slice" fill="none" stroke="rgba(190,220,255,.55)" stroke-width="2"><path d="M18 150V62h34v88M52 150V34h40v116M92 150V78h30v72M236 150V48h38v102M274 150V84h30v66M304 150V58h24v92"/><path d="M62 52h8M76 52h8M62 70h8M76 70h8M246 66h8M258 66h8M246 84h8M258 84h8M28 80h8M28 96h8" stroke="rgba(255,214,120,.8)"/><path d="M150 150l14-52 14 52M164 98v-14" stroke="rgba(255,255,255,.7)"/></svg>' +
+          '<div class="cap"><span>БАРИЛГЫН КОМПАНИ</span><b>ИНДРАНИЛ Констракшн</b></div></div>',
+        constB:
+          bar("tana-construction.mn") +
+          '<div class="scene const const-b">' +
+          '<svg class="sky" width="100%" height="100%" viewBox="0 0 340 150" preserveAspectRatio="xMidYMax slice" fill="none"><rect x="196" y="26" width="52" height="124" fill="rgba(231,185,88,.16)" stroke="#e7b958" stroke-width="2"/><rect x="256" y="58" width="40" height="92" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.4)" stroke-width="2"/><rect x="150" y="76" width="38" height="74" fill="rgba(255,255,255,.05)" stroke="rgba(255,255,255,.4)" stroke-width="2"/><path d="M208 44h28M208 64h28M208 84h28M208 104h28" stroke="rgba(231,185,88,.65)" stroke-width="3"/></svg>' +
+          '<div class="cap"><span>БАРИЛГЫН КОМПАНИ</span><b>ТАНА Констракшн</b></div></div>',
+        rest:
+          bar("talyn-amt.mn") +
+          '<div class="scene rest"><div class="plate"></div>' +
+          '<div class="menu"><b>Талын Амт</b><i></i><i></i><i></i><em>ЦЭС ҮЗЭХ</em></div></div>',
+        lang:
+          bar("japan-language") +
+          '<div class="scene lang"><div class="glyphs">' +
+          "<span>あ<small>ХИРАГАНА</small></span><span>ア<small>КАТАКАНА</small></span><span>漢<small>ХАНЗ</small></span>" +
+          '</div><div class="quiz"><b>Тест: 「ありがとう」 гэж юу гэсэн үг вэ?</b><div class="opts"><i></i><i class="on"></i><i></i></div></div></div>',
+        poker:
+          bar("poker-arena") +
+          '<div class="scene poker">' +
+          '<div class="pcard a">A<small>♠</small><span class="big">♠</span></div>' +
+          '<div class="pcard k">K<small>♥</small><span class="big">♥</span></div>' +
+          '<div class="chips"><i style="background:#c22f3d"></i><i style="background:#2456a8"></i><i style="background:#1d1d22"></i></div></div>',
+        date:
+          bar("taniltsah-sait") +
+          '<div class="scene date"><div class="avatar f"></div>' +
+          '<svg class="heart" width="34" height="30" viewBox="0 0 24 22" fill="#e05260"><path d="M12 21C6 16.5 2 13 2 8.6 2 5.4 4.4 3 7.4 3c1.9 0 3.6 1 4.6 2.6C13 4 14.7 3 16.6 3 19.6 3 22 5.4 22 8.6 22 13 18 16.5 12 21z"/></svg>' +
+          '<div class="avatar m"></div></div>',
+        mart:
+          bar("onlain-delguuriin-zagvar") +
+          '<div class="scene"><div class="mart-head"><span class="mart-logo">Солонго<b>Март</b></span><span class="mart-cart">Сагс · 2</span></div>' +
+          '<div class="mart-cats"><i class="on">Бүгд</i><i>Хувцас</i><i>Гоо сайхан</i><i>Гэр ахуй</i></div>' +
+          '<div class="shop-grid">' +
+          '<div class="shop-item"><div class="ph" style="background:#e6dbff"></div><div class="ln"></div><div class="pr"></div></div>' +
+          '<div class="shop-item"><div class="ph" style="background:#ffdf6b"></div><div class="ln"></div><div class="pr"></div></div>' +
+          '<div class="shop-item"><div class="ph" style="background:#d9c2ff"></div><div class="ln"></div><div class="pr"></div></div>' +
+          '<div class="shop-item"><div class="ph" style="background:#fff0a6"></div><div class="ln"></div><div class="pr"></div></div>' +
+          '<div class="shop-item"><div class="ph" style="background:#cdb4ff"></div><div class="ln"></div><div class="pr"></div></div>' +
+          '<div class="shop-item"><div class="ph" style="background:#ffe58a"></div><div class="ln"></div><div class="pr"></div></div>' +
+          '<div class="shop-item"><div class="ph" style="background:#e9ddff"></div><div class="ln"></div><div class="pr"></div></div>' +
+          '<div class="shop-item"><div class="ph" style="background:#f7cf4a"></div><div class="ln"></div><div class="pr"></div></div>' +
+          "</div></div>",
+        auto:
+          bar("avto-zasvaryn-sait") +
+          '<div class="scene auto"><div class="auto-head">' +
+          '<span class="auto-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>' +
+          '<div><b>Авто Доктор</b><span>АВТО ЗАСВАР · ҮЙЛЧИЛГЭЭ</span></div></div>' +
+          '<div class="auto-row"><span>Хөдөлгүүрийн оношилгоо</span><b>¥8,000</b></div>' +
+          '<div class="auto-row"><span>Тос, шүүлтүүр солих</span><b>¥5,000</b></div>' +
+          '<div class="auto-row"><span>Тормозын засвар</span><b>¥12,000</b></div>' +
+          '<div class="auto-book">Цаг захиалах</div></div>',
+        imp:
+          bar("iaponoos-mashin-import") +
+          '<div class="scene imp"><div class="imp-top"><b>Машин импорт</b><span class="imp-langs"><i class="on">MN</i><i>EN</i><i>JP</i></span></div>' +
+          '<svg class="imp-car" viewBox="0 0 300 92" fill="none" aria-hidden="true"><path d="M14 66c0-5 4-8 12-9l22-2 20-20c4-4 9-6 16-6h62c8 0 14 2 20 7l22 19 66 3c10 1 16 4 16 10v6H14v-6z" fill="rgba(140,190,235,.22)" stroke="#9cc8ee" stroke-width="2"/><path d="M84 35l-14 19h30V35H84zm24 0v19h34l-20-16c-4-2-8-3-14-3z" fill="rgba(190,225,250,.5)"/><circle cx="72" cy="72" r="11" fill="#0d2033" stroke="#9cc8ee" stroke-width="2.5"/><circle cx="228" cy="72" r="11" fill="#0d2033" stroke="#9cc8ee" stroke-width="2.5"/></svg>' +
+          '<div class="imp-filters"><i>Toyota</i><i>Nissan</i><i>Honda</i><i>Mitsubishi</i></div>' +
+          '<div class="imp-calc"><span>Сарын төлбөрийн тооцоолуур</span><b>¥24,800 / сар</b></div></div>',
+        beauty:
+          bar("goo-saikhny-kompaniin-taniltsuulga-vebsait") +
+          '<div class="scene beauty">' +
+          '<div class="script">Гоо сайхан</div>' +
+          "<p>БҮТЭЭГДЭХҮҮН · МАССАЖ · ҮЙЛЧИЛГЭЭ</p>" +
+          '<div class="beauty-items"><div class="bottle b1"></div><div class="bottle b2"></div><div class="bottle b3"></div></div></div>',
+        mnfood:
+          bar("mongol-khoolny-gazar-iapond") +
+          '<div class="scene food"><div class="food-top"><b>Монгол хоолны газар</b><span class="imp-langs"><i class="on">MN</i><i>EN</i><i>JP</i></span></div>' +
+          '<div class="food-row"><span>Бууз (10 ширхэг)</span><b>¥1,200</b></div>' +
+          '<div class="food-row"><span>Хуушуур (4 ширхэг)</span><b>¥900</b></div>' +
+          '<div class="food-row"><span>Цуйван</span><b>¥1,100</b></div>' +
+          '<div class="food-note">Бэлэн савласан мах · Гурил · Хөлдөөсөн бууз, хуушуур</div></div>'
+      };
+
+      var PROJECTS = [
+        {
+          title: "JapanBuy",
+          cat: "shop",
+          pv: "pv-shop", mock: "shop",
+          desc: "Японы чанартай барааг Монголын хэрэглэгчдэд хүргэдэг онлайн дэлгүүр. 600 гаруй бараа, хэрэглэгчийн бүртгэл, захиалга болон төлбөрийн бүрэн системтэйгээр өдгөө амжилттай ажиллаж байна.",
+          url: "https://japanbuy.shop", live: true
+        },
+        {
+          title: "TANA.mn",
+          cat: "news",
+          pv: "pv-news", mock: "news",
+          desc: "Өдөр бүр шинэчлэгддэг, монгол болон англи хоёр хэлээр мэдээ нийтэлдэг мэдээний сайт. Тэргүүн мэдээнээс эхлээд ангилал бүрийн нийтлэлийг нэг дороос унших боломжтой.",
+          url: "https://bato9.github.io/medee-site/"
+        },
+        {
+          title: "Хуримын урилга",
+          cat: "invite",
+          pv: "pv-wedding", mock: "wedding",
+          desc: "Хуримын ёслолд зориулсан цахим урилгын загвар: хосын танилцуулга, ёслолын хөтөлбөр, болох газар болон зочдын ирц бүртгэх хэсэгтэй дэгжин загвар.",
+          tag: "Загвар"
+        },
+        {
+          title: "Төрсөн өдрийн урилга",
+          cat: "invite",
+          pv: "pv-bday", mock: "bday",
+          desc: "Насанд хүрэгчдийн төрсөн өдөрт зориулсан цахим урилгын загвар: баярын хөтөлбөр, хаяг байршил болон ирцээ баталгаажуулах боломжтой тансаг загвар.",
+          tag: "Загвар"
+        },
+        {
+          title: "Хүүхдийн төрсөн өдрийн урилга",
+          cat: "invite",
+          pv: "pv-kids", mock: "kids",
+          desc: "Хүүхдийн төрсөн өдрийн баярт зориулсан цахим урилгын загвар: өнгөлөг хөгжилтэй загвар, баярын хөтөлбөр болон ирц бүртгэх хэсэгтэй.",
+          tag: "Загвар"
+        },
+        {
+          title: "ИНДРАНИЛ Констракшн",
+          cat: "business",
+          pv: "pv-const-a", mock: "constA",
+          desc: "Барилгын компанийн танилцуулга сайтын сонгодог хувилбар: компанийн тухай, хэрэгжүүлсэн төслүүд болон холбоо барих мэдээллийг цэгцтэй танилцуулна.",
+          tag: "Загвар"
+        },
+        {
+          title: "ТАНА Констракшн",
+          cat: "business",
+          pv: "pv-const-b", mock: "constB",
+          desc: "Барилгын компанийн танилцуулга сайтын орчин үеийн хувилбар: зоримог бараан загвар, төслүүдийн галерей болон үйлчилгээний танилцуулгатай.",
+          tag: "Загвар"
+        },
+        {
+          title: "Ресторан «Талын Амт»",
+          cat: "business",
+          pv: "pv-rest", mock: "rest",
+          desc: "Монгол хоолны рестораны вэбсайт: ангилалтай хоолны цэс, ширээ захиалгын хэсэг болон рестораны уур амьсгалыг мэдрүүлэх танилцуулгатай."
+        },
+        {
+          title: "Japan Language",
+          cat: "app",
+          pv: "pv-lang", mock: "lang",
+          desc: "Япон хэл сурахад зориулсан вэб апп: ханз болон хирагана үсгийн хичээл, мэдлэг шалгах тестүүд, монгол, англи, япон гурван хэлний дэмжлэгтэй.",
+          url: "https://github.com/BaTo9/Japan-language", linkText: "Код үзэх"
+        },
+        {
+          title: "Онлайн дэлгүүр «Солонго Март»",
+          cat: "shop",
+          pv: "pv-mart", mock: "mart",
+          desc: "Үзмэн ягаан болон шар өнгийн зоригтой, орчин үеийн загвартай онлайн дэлгүүрийн загвар. Ангиллын шүүлтүүр, барааны дэлгэрэнгүй танилцуулга, ажилладаг сагс болон захиалгын формтой.",
+          tag: "Загвар"
+        },
+        {
+          title: "Авто засвар «Авто Доктор»",
+          cat: "business",
+          pv: "pv-auto", mock: "auto",
+          desc: "Авто засварын газрын вэбсайт: үнэ бүхий үйлчилгээний жагсаалт, давуу талын танилцуулга, ажлын галерей, үйлчлүүлэгчдийн сэтгэгдэл болон цаг захиалгын формтой.",
+          tag: "Загвар"
+        },
+        {
+          title: "Японоос машин импорт",
+          cat: "business",
+          pv: "pv-import", mock: "imp",
+          desc: "Япон улсаас хуучин автомашин оруулж зардаг газрын вэбсайт: үйлдвэрлэгч болон маркаар хайх шүүлтүүр, монгол, англи, япон гурван хэлний сонголт, картаар болон банк бус санхүүгийн байгууллагаар лизингээр авах төлбөрийн нөхцөл болон сарын төлбөрийн тооцоолууртай.",
+          tag: "Загвар"
+        },
+        {
+          title: "Гоо сайхны компанийн танилцуулга",
+          cat: "business",
+          pv: "pv-beauty", mock: "beauty",
+          desc: "Гоо сайхны үйлчилгээний компанийн танилцуулга сайт: гоо сайхны бүтээгдэхүүн борлуулдаг бөгөөд гоо сайхны массажны үйлчилгээ үзүүлдэг газрыг танилцуулна.",
+          tag: "Загвар"
+        },
+        {
+          title: "Монгол хоолны газар Японд",
+          cat: "business",
+          pv: "pv-mnfood", mock: "mnfood",
+          desc: "Япон улсад үйл ажиллагаа явуулдаг Монгол хоолны газрын вэбсайт: монгол, англи, япон гурван хэлээр солигддог бөгөөд хоолны цэсээс гадна бэлэн савласан мах, гурил, хөлдөөсөн бууз болон хуушуур худалдаалдаг.",
+          tag: "Загвар"
+        }
+      ];
+
+      var grid = document.getElementById("grid");
+      var tabsEl = document.getElementById("tabs");
+      var arrowSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m0 0l-6-6m6 6l-6 6"/></svg>';
+
+      PROJECTS.forEach(function (p) {
+        var card = document.createElement("article");
+        card.className = "card";
+        card.setAttribute("data-cat", p.cat);
+        var meta = '<span class="chip">' + catLabel(p.cat) + "</span>";
+        if (p.live) meta += '<span class="live-dot"><i></i>Ажиллаж байгаа</span>';
+        else if (p.tag) meta += '<span class="tpl-tag">' + p.tag + "</span>";
+        var foot;
+        if (p.url) {
+          foot = '<a class="view-link" href="' + p.url + '" target="_blank" rel="noopener">' + (p.linkText || "Сайт үзэх") + arrowSvg + "</a>";
+        } else {
+          foot = '<span class="no-link">Захиалгаар хийж өгнө — доорх формоор холбогдоно уу</span>';
+        }
+        card.innerHTML =
+          '<div class="preview ' + p.pv + '"><div class="mock">' + MOCKS[p.mock] + "</div></div>" +
+          '<div class="card-body"><div class="card-meta">' + meta + "</div>" +
+          "<h3>" + p.title + "</h3><p>" + p.desc + "</p>" + foot + "</div>";
+        grid.appendChild(card);
+      });
+
+      CATS.forEach(function (c, idx) {
+        var n = c.key === "all" ? PROJECTS.length : PROJECTS.filter(function (p) { return p.cat === c.key; }).length;
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "tab";
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-selected", idx === 0 ? "true" : "false");
+        b.setAttribute("data-filter", c.key);
+        b.innerHTML = c.label + " <small>" + n + "</small>";
+        b.addEventListener("click", function () { setFilter(c.key); });
+        tabsEl.appendChild(b);
+      });
+
+      function setFilter(key) {
+        tabsEl.querySelectorAll(".tab").forEach(function (t) {
+          t.setAttribute("aria-selected", t.getAttribute("data-filter") === key ? "true" : "false");
+        });
+        grid.querySelectorAll(".card").forEach(function (card) {
+          var show = key === "all" || card.getAttribute("data-cat") === key;
+          card.classList.remove("pop");
+          if (show) {
+            card.classList.remove("hide");
+            void card.offsetWidth;
+            card.classList.add("pop");
+          } else {
+            card.classList.add("hide");
+          }
+        });
+      }
+
+      /* Scroll reveal: элементүүд анхнаасаа харагдах тул хөдөлгөөн нь зөвхөн чимэглэл */
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduceMotion && "IntersectionObserver" in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add("go"); io.unobserve(e.target); }
+          });
+        }, { threshold: 0.1, rootMargin: "0px 0px 220px 0px" });
+        document.querySelectorAll(".rv").forEach(function (el) { io.observe(el); });
+      }
+
+      /* Pricing plan buttons preselect the form's site type */
+      var planMap = ["Энгийн", "Бизнес", "Дэлгүүр / Захиалга"];
+      document.querySelectorAll(".plan .btn").forEach(function (btn, i) {
+        btn.addEventListener("click", function () {
+          var sel = document.getElementById("fType");
+          var want = i === 2 ? "Онлайн дэлгүүр" : i === 1 ? "Бизнесийн сайт" : "Бусад";
+          for (var j = 0; j < sel.options.length; j++) {
+            if (sel.options[j].text === want) { sel.selectedIndex = j; break; }
+          }
+        });
+      });
+
+      /* Order form (demo) */
+      document.getElementById("orderForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var name = document.getElementById("fName");
+        var contact = document.getElementById("fContact");
+        var ok = true;
+        [name, contact].forEach(function (f) {
+          if (!f.value.trim()) { f.style.borderColor = "#e05260"; ok = false; }
+          else { f.style.borderColor = ""; }
+        });
+        if (!ok) return;
+        this.style.display = "none";
+        document.getElementById("thanks").classList.add("show");
+        document.getElementById("thanks").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      });
+
+      /* ---------- Hamburger + side drawer (баруун талаас гулсдаг) ---------- */
+      (function () {
+        var btn = document.getElementById("hamburgerBtn");
+        var drawer = document.getElementById("mobileMenu");
+        var overlay = document.getElementById("drawerOverlay");
+        var closeBtn = document.getElementById("drawerClose");
+        if (!btn || !drawer || !overlay) return;
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var hideTimer = null;
+
+        function isOpen() { return drawer.classList.contains("open"); }
+
+        function openDrawer() {
+          if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+          overlay.classList.add("is-visible");
+          drawer.classList.add("is-visible");
+          drawer.setAttribute("aria-hidden", "false");
+          overlay.setAttribute("aria-hidden", "false");
+          /* display орсны дараа transform ажиллахын тулд reflow хийнэ */
+          void drawer.offsetWidth;
+          requestAnimationFrame(function () {
+            overlay.classList.add("open");
+            drawer.classList.add("open");
+          });
+          btn.setAttribute("aria-expanded", "true");
+          btn.setAttribute("aria-label", "Цэс хаах");
+          document.body.classList.add("drawer-open");
+          if (closeBtn) closeBtn.focus({ preventScroll: true });
+        }
+
+        function closeDrawer() {
+          if (!drawer.classList.contains("is-visible")) return;
+          overlay.classList.remove("open");
+          drawer.classList.remove("open");
+          drawer.setAttribute("aria-hidden", "true");
+          overlay.setAttribute("aria-hidden", "true");
+          btn.setAttribute("aria-expanded", "false");
+          btn.setAttribute("aria-label", "Цэс нээх");
+          if (drawer.contains(document.activeElement)) { try { btn.focus({ preventScroll: true }); } catch (e) {} }
+          document.body.classList.remove("drawer-open");
+          if (hideTimer) clearTimeout(hideTimer);
+          hideTimer = setTimeout(function () {
+            overlay.classList.remove("is-visible");
+            drawer.classList.remove("is-visible");
+            hideTimer = null;
+          }, reduce ? 20 : 390);
+        }
+
+        btn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          if (isOpen()) closeDrawer(); else openDrawer();
+        });
+
+        if (closeBtn) closeBtn.addEventListener("click", function () { closeDrawer(); });
+        overlay.addEventListener("click", function () { closeDrawer(); });
+
+        /* Холбоос дарахад хаагдаж, тухайн хэсэг рүү smooth scroll-оор очно */
+        drawer.querySelectorAll("a").forEach(function (link) {
+          link.addEventListener("click", function () { closeDrawer(); });
+        });
+
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape") closeDrawer();
+        });
+
+        window.addEventListener("resize", function () {
+          if (window.innerWidth > 768) closeDrawer();
+        });
+      })();
+    </script>
+  </body>
+</html>
